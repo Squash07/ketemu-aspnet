@@ -196,4 +196,4 @@ Ketemu/
 | Name | Student ID |
 |---|---|
 | Fawwas Razzan Sulfi Andreyawan | 5025251202 |
-| Rayza [full name] | [student ID] |
+| Muhammad Rayza Buftiem | 5025251262 |
