@@ -1,8 +1,8 @@
 # Ketemu (ASP.NET Core)
 
-**Live site:** _added after the first deployment_
+**Live site:** https://ketemu-aspnet-781c5.containers.snapdeploy.app
 
-**Source:** _GitHub link_
+**Source:** https://github.com/Squash07/ketemu-aspnet
 
 Ketemu (Indonesian for "found it", and also "we meet") is a lost-property office for ITS on the web. Students report what they lost or found on campus, file claims with proof of ownership, and pick items up at an SKK (campus security) post.
 
@@ -27,7 +27,6 @@ You can also create your own account on the Register page.
 
 ## Features
 
-The website is built in increments. This list grows with each increment.
 
 | # | Feature | Create | Read | Update | Delete | Status |
 |---|---|---|---|---|---|---|

@@ -21,6 +21,7 @@
   position: relative; margin: -20px 0 0; width: 380px; max-width: 86vw; padding: 60px 30px 32px;
   background: var(--manila); clip-path: var(--tag-shape); display: flex; flex-direction: column; gap: 16px;
 }
+@media (max-width: 480px) { .hero-tag { max-width: 80vw; } }
 .hero-tag__eyelet { position: absolute; top: 14px; left: 50%; margin-left: -11px; width: 22px; height: 22px; border-radius: 50%; background: var(--wall); box-shadow: 0 0 0 5px var(--eyelet); }
 .hero-tag__label { font-family: var(--font-pen); font-weight: 600; font-size: 26px; line-height: 1.2; }
 .hero-tag__input { font-size: 20px; }
