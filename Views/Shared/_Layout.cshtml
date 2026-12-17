@@ -1,0 +1,82 @@
+@inject Ketemu.Data.Repositories.NotificationRepository Notifications
+@{
+    var active = ViewData["Active"] as string;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var unread = signedIn ? await Notifications.CountUnreadAsync(User.UserId()) : 0;
+    string? Current(string name) => active == name ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@ViewData["Title"] | Ketemu</title>
+  <meta name="description" content="Ketemu is the lost-property board for ITS. Post what you lost or found, prove an item is yours, and pick it up at an SKK post.">
+  <meta name="theme-color" content="#EEF1EC">
+  <link rel="icon" href="~/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Shantell+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/base.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/components.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/pages.css" asp-append-version="true">
+  <script src="~/js/app.js" asp-append-version="true" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav wrap" aria-label="Main">
+      <a class="brand" href="/">
+        <span class="brand__tag" aria-hidden="true"><span></span></span>
+        <span class="brand__name">Ketemu</span>
+      </a>
+      <ul class="nav__links">
+        <li><a href="/" aria-current="@Current("board")">Board</a></li>
+        <li><a href="/items/new" aria-current="@Current("report")">Report an item</a></li>
+        @if (signedIn)
+        {
+          <li><a href="/claims" aria-current="@Current("claims")">My claims</a></li>
+          <li><a href="/watchlist" aria-current="@Current("watchlist")">Watchlist</a></li>
+          @if (User.IsAdmin())
+          {
+            <li><a href="/admin" aria-current="@Current("admin")">Admin</a></li>
+          }
+        }
+      </ul>
+      <div class="nav__account">
+        @if (signedIn)
+        {
+          <a class="bell" href="/notifications" aria-current="@Current("notifications")">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5 h12 l-1.6 -2.2 v-3.8 a4.4 4.4 0 0 0 -8.8 0 v3.8 z M10 19.2 a2 2 0 0 0 4 0"/></svg>
+            <span class="visually-hidden">Notifications</span>
+            @if (unread > 0)
+            {
+              <span class="bell__count">@unread<span class="visually-hidden"> unread</span></span>
+            }
+          </a>
+          <a class="nav__me" href="/profile" aria-current="@Current("profile")">@User.Identity!.Name</a>
+          <form method="post" action="/logout" class="inline" asp-antiforgery="true">
+            <button type="submit" class="btn btn--quiet">Log out</button>
+          </form>
+        }
+        else
+        {
+          <a class="nav__signin" href="/login" aria-current="@Current("login")">Log in</a>
+          <a class="btn btn--dark" href="/register">Register</a>
+        }
+      </div>
+    </nav>
+  </header>
+  <div class="toasts wrap"><partial name="_Flash" /></div>
+  <main id="main" tabindex="-1">
+    @RenderBody()
+  </main>
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <p>Ketemu is a student project for Web Programming at ITS. It is not an official ITS service.</p>
+      <p>Found something valuable? You can also hand it straight to the nearest SKK post.</p>
+    </div>
+  </footer>
+</body>
+</html>

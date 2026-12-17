@@ -1,0 +1,74 @@
+@model NotificationsViewModel
+@{
+    ViewData["Title"] = "Notifications";
+    ViewData["Active"] = "notifications";
+    var p = Model.Paging;
+}
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-head__text">
+      <h1>Notifications</h1>
+      <p>Claims on your items, decisions on your claims, and changes to tags in your watchlist.</p>
+    </div>
+    @if (Model.Notes.Count > 0)
+    {
+      <div class="actions">
+        @if (Model.Unread > 0)
+        {
+          <form method="post" action="/notifications/read-all" class="inline" asp-antiforgery="true"><button class="btn btn--outline" type="submit">Mark all as read</button></form>
+        }
+        <form method="post" action="/notifications/clear" class="inline" asp-antiforgery="true" data-confirm="Clear all notifications?" data-confirm-text="Every notification is deleted. Your items and claims stay as they are.">
+          <button class="btn btn--danger" type="submit">Clear all</button>
+        </form>
+      </div>
+    }
+  </div>
+  @if (Model.Notes.Count == 0)
+  {
+    <div class="empty">
+      <div class="empty__tag" aria-hidden="true"></div>
+      <h2>All quiet.</h2>
+      <p>When someone claims your item, decides on your claim or comments on a tag you saved, it shows up here.</p>
+      <div class="actions"><a class="btn btn--primary" href="/#board">Go to the board</a></div>
+    </div>
+  }
+  else
+  {
+    <ol class="notes">
+      @foreach (var n in Model.Notes)
+      {
+        <li class="note@(n.IsRead ? "" : " note--unread")" id="note-@n.Id">
+          <span class="note__dot" aria-hidden="true"></span>
+          <div class="note__body">
+            <p class="note__msg">@if (!n.IsRead) { <span class="visually-hidden">Unread: </span> }@n.Message</p>
+            <p class="note__when muted num">@n.When</p>
+          </div>
+          <div class="actions note__actions">
+            @if (n.ItemId.HasValue)
+            {
+              <form method="post" action="/notifications/@n.Id/read" class="inline note__open" asp-antiforgery="true">
+                <input type="hidden" name="go" value="/items/@n.ItemId">
+                <button class="btn btn--link" type="submit">Open @n.ItemCode</button>
+              </form>
+            }
+            @if (!n.IsRead)
+            {
+              <form method="post" action="/notifications/@n.Id/read" class="inline note__read" asp-antiforgery="true"><button class="btn btn--link" type="submit">Mark read</button></form>
+            }
+            <form method="post" action="/notifications/@n.Id/delete" class="inline" asp-antiforgery="true"><button class="btn btn--danger" type="submit">Delete</button></form>
+          </div>
+        </li>
+      }
+    </ol>
+    @if (p.Pages > 1)
+    {
+      <nav class="pager" aria-label="Pages">
+        @if (p.HasPrev) { <a class="btn btn--outline" href="@Model.Link(p.Page - 1)" rel="prev">Previous</a> }
+        else { <span class="btn btn--outline is-disabled" aria-hidden="true">Previous</span> }
+        <span class="pager__info">Page @p.Page of @p.Pages</span>
+        @if (p.HasNext) { <a class="btn btn--outline" href="@Model.Link(p.Page + 1)" rel="next">Next</a> }
+        else { <span class="btn btn--outline is-disabled" aria-hidden="true">Next</span> }
+      </nav>
+    }
+  }
+</div>

@@ -1,0 +1,56 @@
+@model CategoriesViewModel
+@{
+    ViewData["Title"] = "Categories";
+    ViewData["Active"] = "admin";
+    var iconErr = ViewData.ModelState.TryGetValue("Form.Icon", out var ie) ? ie.Errors.FirstOrDefault()?.ErrorMessage : null;
+    var pick = ("Form.Icon", Model.Form.Icon, "new-icon", iconErr);
+}
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-head__text">
+      <h1>Categories</h1>
+      <p>Every item belongs to one category. The icon is drawn in the photo well of tags that have no photo.</p>
+    </div>
+  </div>
+  <partial name="_AdminNav" model="@("categories")" />
+  <div class="grid admin">
+    <div class="admin__main">
+      <div class="table-box">
+        <table class="table">
+          <caption class="visually-hidden">Categories</caption>
+          <thead><tr><th scope="col">Icon</th><th scope="col">Name</th><th scope="col" class="num">Items</th><th scope="col">Added</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+          <tbody>
+            @foreach (var cat in Model.Categories)
+            {
+              var icon = (cat.Icon, 32, (string?)null);
+              <tr id="cat-@cat.Id">
+                <td class="icon-cell"><partial name="_Icon" model="icon" /></td>
+                <td><strong>@cat.Name</strong></td>
+                <td class="num">@cat.ItemCount</td>
+                <td class="num muted">@cat.Added</td>
+                <td>
+                  <div class="actions">
+                    <a class="btn btn--link" href="/admin/categories/@cat.Id/edit">Edit</a>
+                    <form method="post" action="/admin/categories/@cat.Id/delete" class="inline" asp-antiforgery="true" data-confirm="Delete @cat.Name?" data-confirm-text="@(cat.ItemCount > 0 ? "Items still use it, so the desk will refuse until they move." : "No items use it, so it can go.")">
+                      <button class="btn btn--danger" type="submit">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (Model.Categories.Count == 0)
+      {
+        <p class="muted admin__empty">No categories yet. Add the first one with the form. Students cannot post items until there is at least one.</p>
+      }
+    </div>
+    <form class="panel form admin__side" method="post" action="/admin/categories" asp-antiforgery="true" novalidate>
+      <h2>Add a category</h2>
+      <pen-field for="Form.Name" label="Name" maxlength="40" required />
+      <partial name="_IconPick" model="pick" />
+      <div class="actions"><button class="btn btn--primary" type="submit">Add category</button></div>
+    </form>
+  </div>
+</div>

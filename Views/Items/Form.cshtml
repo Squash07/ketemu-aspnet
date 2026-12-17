@@ -1,0 +1,154 @@
+@model ItemFormViewModel
+@{
+    var editing = Model.Editing;
+    var isFound = Model.Kind == "found";
+    ViewData["Title"] = editing ? $"Edit {Model.Code}" : "Report an item";
+    ViewData["Active"] = "report";
+    string? Err(string field) => ViewData.ModelState.TryGetValue(field, out var e) ? e.Errors.FirstOrDefault()?.ErrorMessage : null;
+    string FieldClass(string field) => Err(field) != null ? "field field--error" : "field";
+    var kindStamp = (Model.Kind ?? "lost", Model.Kind == "found" ? "Found" : "Lost", "-4", (string?)"small", false);
+}
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-head__text">
+      @if (editing) { <p><a href="/items/@Model.Id">Back to @Model.Code</a></p> }
+      <h1>@(editing ? $"Edit {Model.Code}" : "Report an item")</h1>
+      <p>@(editing
+            ? "Update the details on the tag. Anyone watching this item gets a note that it changed."
+            : "Write it the way you would on a paper tag: what it is, where, and when. It takes under a minute.")</p>
+    </div>
+  </div>
+
+  <div class="grid item-form">
+    <form class="panel form item-form__main" method="post" enctype="multipart/form-data" action="@(editing ? $"/items/{Model.Id}/edit" : "/items/new")" asp-antiforgery="true" novalidate>
+      @if (editing)
+      {
+        <p class="item-form__kind">This is a <strong>@Model.Kind</strong> item report. <partial name="_Stamp" model="kindStamp" /></p>
+      }
+      else
+      {
+        <fieldset class="@FieldClass("Kind")">
+          <legend class="field__label">What happened?</legend>
+          <div class="choice">
+            <input type="radio" id="kind-lost" name="kind" value="lost" checked="@(Model.Kind == "lost")"><label for="kind-lost">I lost it</label>
+            <input type="radio" id="kind-found" name="kind" value="found" checked="@(Model.Kind == "found")"><label for="kind-found">I found it</label>
+          </div>
+          @if (Err("Kind") is { } ek) { <p class="field__error">@ek</p> }
+        </fieldset>
+      }
+
+      <pen-field for="Title" label="What is it?" hint="A short name people will recognise, like Grey umbrella, wooden handle." required />
+
+      <div class="form__row">
+        <div class="@FieldClass("CategoryId")">
+          <label class="field__label" for="f-CategoryId">Category</label>
+          <select class="select" id="f-CategoryId" name="CategoryId" required>
+            <option value="">Choose a category</option>
+            @foreach (var c in Model.Categories)
+            {
+              <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">@c.Name</option>
+            }
+          </select>
+          @if (Err("CategoryId") is { } ec) { <p class="field__error">@ec</p> }
+        </div>
+        <pen-field for="EventDate" label="@(isFound ? "When did you find it?" : "When did you lose it?")" type="date" required />
+      </div>
+
+      <div class="form__row">
+        <div class="@FieldClass("LocationId")">
+          <label class="field__label" for="f-LocationId">Where?</label>
+          <select class="select" id="f-LocationId" name="LocationId" required>
+            <option value="">Choose a place on campus</option>
+            @foreach (var l in Model.Locations)
+            {
+              <option value="@l.Id" selected="@(Model.LocationId == l.Id)">@l.Name</option>
+            }
+          </select>
+          @if (Err("LocationId") is { } el) { <p class="field__error">@el</p> }
+        </div>
+        <pen-field for="LocationDetail" label="Exact spot (optional)" maxlength="120" placeholder="floor 2, near the stairs" />
+      </div>
+
+      <div class="@FieldClass("HeldAtId")" data-found-only hidden="@(!isFound)">
+        <label class="field__label" for="f-HeldAtId">Which SKK post is holding it?</label>
+        <select class="select" id="f-HeldAtId" name="HeldAtId">
+          <option value="">I still have it</option>
+          @foreach (var p in Model.Posts)
+          {
+            <option value="@p.Id" selected="@(Model.HeldAtId == p.Id)">@p.Name</option>
+          }
+        </select>
+        @if (Err("HeldAtId") is { } eh) { <p class="field__error">@eh</p> }
+        else { <p class="field__hint">Handing it to a post means the owner can pick it up even when you are busy.</p> }
+      </div>
+
+      <pen-field for="Description" label="@(isFound ? "Note for the owner" : "Describe it")" type="textarea" rows="4" maxlength="2000" hint="Colour, brand, stickers, what was inside. For found items, keep one detail back so you can check a claim." />
+
+      @{ var room = 3 - Model.ExistingPhotos.Count; }
+      <div class="@FieldClass("Photos")">
+        <label class="field__label" for="f-Photos">Photos (optional)</label>
+        <input class="file" id="f-Photos" name="Photos" type="file" accept="image/jpeg,image/png,image/webp" multiple data-preview="photo-preview" data-max="@room" disabled="@(room <= 0)">
+        @if (Err("Photos") is { } ep) { <p class="field__error" id="f-Photos-err">@ep</p> }
+        else if (room <= 0) { <p class="field__hint">This item has 3 photos, the maximum. Remove one below to add another.</p> }
+        else { <p class="field__hint">Up to 3 photos, JPG, PNG or WebP, max 1 MB each.@(editing ? $" This item has {Model.ExistingPhotos.Count} now." : "") The first one becomes the cover.</p> }
+        <div class="preview" id="photo-preview" aria-live="polite"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn--primary" type="submit">@(editing ? "Save changes" : "Post item")</button>
+        <a class="btn btn--quiet" href="@(editing ? $"/items/{Model.Id}" : "/")">Cancel</a>
+      </div>
+    </form>
+
+    <aside class="item-form__aside" aria-label="Tips">
+      <div class="note-tag">
+        <span class="tag__eyelet" aria-hidden="true"></span>
+        <p class="note-tag__title">A good tag says</p>
+        <ul>
+          <li>what it is, in plain words</li>
+          <li>the building and the spot</li>
+          <li>the day it happened</li>
+        </ul>
+        <p class="note-tag__small">Never post ID numbers, card numbers or phone lock codes. Ask the claimant for them instead.</p>
+      </div>
+    </aside>
+  </div>
+
+  @if (editing)
+  {
+    <section id="photos" class="section photo-admin" aria-labelledby="photos-title">
+      <h2 id="photos-title">Photos on this tag</h2>
+      @if (Model.ExistingPhotos.Count == 0)
+      {
+        <p class="muted">No photos yet. Add up to 3 with the form above. The tag shows the category icon until then.</p>
+      }
+      else
+      {
+        <ul class="photo-admin__list">
+          @for (var i = 0; i < Model.ExistingPhotos.Count; i++)
+          {
+            var ph = Model.ExistingPhotos[i];
+            <li class="photo-admin__item">
+              <img src="/photo/@ph.Id" alt="Photo @(i + 1) of @Model.Title" width="240" height="180" loading="lazy">
+              <p class="photo-admin__label">@(i == 0 ? "Cover photo" : $"Photo {i + 1}")</p>
+              <div class="actions">
+                @if (i > 0)
+                {
+                  <form method="post" action="/photos/@ph.Id/cover" class="inline" asp-antiforgery="true"><button class="btn btn--link" type="submit">Make cover</button></form>
+                }
+                <form method="post" action="/photos/@ph.Id/delete" class="inline" asp-antiforgery="true" data-confirm="Remove this photo?" data-confirm-text="It is deleted from the tag straight away.">
+                  <button class="btn btn--danger" type="submit">Remove photo</button>
+                </form>
+              </div>
+              <form method="post" action="/photos/@ph.Id/replace" enctype="multipart/form-data" class="photo-admin__replace" asp-antiforgery="true">
+                <label class="field__label" for="rep-@ph.Id">Replace with</label>
+                <input class="file" id="rep-@ph.Id" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+                <button class="btn btn--outline" type="submit">Replace photo</button>
+              </form>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>

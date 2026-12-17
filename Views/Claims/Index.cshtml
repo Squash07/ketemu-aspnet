@@ -1,0 +1,31 @@
+@model List<Claim>
+@{
+    ViewData["Title"] = "My claims";
+    ViewData["Active"] = "claims";
+}
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-head__text">
+      <h1>My claims</h1>
+      <p>Each claim is a ticket. Keep the stub number handy when you go to the SKK post.</p>
+    </div>
+  </div>
+  @if (Model.Count == 0)
+  {
+    <div class="empty">
+      <div class="empty__tag" aria-hidden="true"></div>
+      <h2>No claims yet.</h2>
+      <p>When you spot your item on the board, open it and choose Claim this item. Your ticket will appear here.</p>
+      <div class="actions"><a class="btn btn--primary" href="/?kind=found#board">Browse found items</a></div>
+    </div>
+  }
+  else
+  {
+    <div class="ticket-list">
+      @foreach (var c in Model)
+      {
+        <partial name="_TicketCompact" model="c" />
+      }
+    </div>
+  }
+</div>

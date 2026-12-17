@@ -1,0 +1,15 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Something broke";
+}
+<div class="wrap error-page">
+  <div class="error-page__tag" aria-hidden="true"><span class="tag__eyelet"></span><span class="error-page__code">@Model.Code</span></div>
+  <div class="error-page__text">
+    <h1>The desk dropped that one.</h1>
+    <p>Something went wrong on our side while handling your request. Nothing you typed was saved. Wait a moment, then try again from the board.</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="/">Go to the board</a>
+
+    </div>
+  </div>
+</div>

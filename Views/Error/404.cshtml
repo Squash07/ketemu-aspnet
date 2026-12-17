@@ -1,0 +1,15 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "No tag with that code";
+}
+<div class="wrap error-page">
+  <div class="error-page__tag" aria-hidden="true"><span class="tag__eyelet"></span><span class="error-page__code">@Model.Code</span></div>
+  <div class="error-page__text">
+    <h1>No tag with that code.</h1>
+    <p>It may have been returned or removed, or the link has a typo. The board has everything that is still waiting.</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="/">Go to the board</a>
+      <a class="btn btn--outline" href="/items/new?kind=lost">Report a lost item</a>
+    </div>
+  </div>
+</div>

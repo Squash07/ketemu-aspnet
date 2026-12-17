@@ -1,0 +1,80 @@
+@model UsersViewModel
+@{
+    ViewData["Title"] = "Users";
+    ViewData["Active"] = "admin";
+    var p = Model.Paging;
+}
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-head__text">
+      <h1>Users</h1>
+      <p>Give SKK staff the admin role so they can manage categories and locations. Removing an account also removes its items, claims and comments.</p>
+    </div>
+    <form class="user-search" method="get" action="/admin/users" role="search">
+      <label class="field__label" for="uq">Find a user</label>
+      <div class="user-search__row">
+        <input class="pen" id="uq" name="q" type="search" value="@Model.Q" placeholder="Name, email or NRP" maxlength="80">
+        <button class="btn btn--outline" type="submit">Search</button>
+      </div>
+    </form>
+  </div>
+  <partial name="_AdminNav" model="@("users")" />
+  @if (Model.Users.Count == 0)
+  {
+    <div class="empty">
+      <div class="empty__tag" aria-hidden="true"></div>
+      <h2>Nobody matches &lsquo;@Model.Q&rsquo;.</h2>
+      <p>Check the spelling, or search by NRP instead.</p>
+      <div class="actions"><a class="btn btn--outline" href="/admin/users">Show everyone</a></div>
+    </div>
+  }
+  else
+  {
+    <div class="table-box">
+      <table class="table">
+        <caption class="visually-hidden">Users</caption>
+        <thead><tr><th scope="col">Name</th><th scope="col">NRP</th><th scope="col">Email</th><th scope="col">Joined</th><th scope="col">Role</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          @foreach (var u in Model.Users)
+          {
+            var me = u.Id == Model.MeId;
+            <tr id="user-@u.Id">
+              <td><strong>@u.FullName</strong>@if (me) { <span class="muted"> (you)</span> }</td>
+              <td class="num">@u.Nrp</td>
+              <td>@u.Email</td>
+              <td class="num">@u.Joined</td>
+              <td>
+                <form method="post" action="/admin/users/@u.Id/role" class="role-form" asp-antiforgery="true">
+                  <label class="visually-hidden" for="role-@u.Id">Role for @u.FullName</label>
+                  <select class="select select--small" id="role-@u.Id" name="role" disabled="@me">
+                    <option value="student" selected="@(u.Role == "student")">Student</option>
+                    <option value="admin" selected="@(u.Role == "admin")">Admin</option>
+                  </select>
+                  @if (!me) { <button class="btn btn--link" type="submit">Change role</button> }
+                </form>
+              </td>
+              <td>
+                @if (!me)
+                {
+                  <form method="post" action="/admin/users/@u.Id/delete" class="inline" asp-antiforgery="true" data-confirm="Remove @u.FullName?" data-confirm-text="Their account, items, claims and comments are deleted for good.">
+                    <button class="btn btn--danger" type="submit">Remove</button>
+                  </form>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (p.Pages > 1)
+    {
+      <nav class="pager" aria-label="Pages">
+        @if (p.HasPrev) { <a class="btn btn--outline" href="@Model.Link(p.Page - 1)" rel="prev">Previous</a> }
+        else { <span class="btn btn--outline is-disabled" aria-hidden="true">Previous</span> }
+        <span class="pager__info">Page @p.Page of @p.Pages</span>
+        @if (p.HasNext) { <a class="btn btn--outline" href="@Model.Link(p.Page + 1)" rel="next">Next</a> }
+        else { <span class="btn btn--outline is-disabled" aria-hidden="true">Next</span> }
+      </nav>
+    }
+  }
+</div>

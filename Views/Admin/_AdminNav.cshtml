@@ -1,0 +1,7 @@
+@model string
+<nav class="subnav" aria-label="Desk">
+  <a href="/admin" aria-current="@(Model == "ledger" ? "page" : null)">Ledger</a>
+  <a href="/admin/categories" aria-current="@(Model == "categories" ? "page" : null)">Categories</a>
+  <a href="/admin/locations" aria-current="@(Model == "locations" ? "page" : null)">Locations</a>
+  <a href="/admin/users" aria-current="@(Model == "users" ? "page" : null)">Users</a>
+</nav>

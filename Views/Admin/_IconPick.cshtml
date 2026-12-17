@@ -1,0 +1,14 @@
+@* Icon radio buttons for the category forms. Model: (field name, selected icon, id prefix, error) *@
+@model (string Name, string? Selected, string IdPrefix, string? Error)
+<fieldset class="field@(Model.Error != null ? " field--error" : "")">
+  <legend class="field__label">Icon</legend>
+  <div class="icon-pick">
+    @foreach (var ic in Ketemu.Helpers.Icons.All)
+    {
+      var iconModel = (ic, 32, (string?)null);
+      <input type="radio" name="@Model.Name" id="@Model.IdPrefix-@ic" value="@ic" checked="@(Model.Selected == ic || (string.IsNullOrEmpty(Model.Selected) && ic == "box"))">
+      <label for="@Model.IdPrefix-@ic" title="@ic"><partial name="_Icon" model="iconModel" /><span class="visually-hidden">@ic</span></label>
+    }
+  </div>
+  @if (Model.Error != null) { <p class="field__error">@Model.Error</p> }
+</fieldset>

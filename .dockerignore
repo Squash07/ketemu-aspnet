@@ -1,0 +1,8 @@
+bin/
+obj/
+docs/
+.git/
+.vs/
+.vscode/
+.env
+*.md

@@ -1,0 +1,270 @@
+@model ItemDetailViewModel
+@{
+    var item = Model.Item;
+    ViewData["Title"] = $"{item.Code} {item.Title}";
+    var here = $"/items/{item.Id}";
+    var stamp = (item.StampClass, item.StatusLabel, item.StampTilt, (string?)"large", Model.PressStamp);
+    var icon = (item.Icon, 96, (string?)item.CategoryName);
+}
+<div class="wrap">
+  <p class="crumb"><a href="/#board">Back to the board</a></p>
+
+  <div class="grid item">
+    <div class="item__tagcol">
+      <div class="hang">
+        <span class="hang__string" aria-hidden="true"></span>
+        <div class="tag tag--big" style="--tilt:@(item.Tilt)deg">
+          <span class="tag__eyelet" aria-hidden="true"></span>
+          <div class="tag__well tag__well--big">
+            @if (Model.CurrentPhoto != null)
+            {
+              <img src="/photo/@Model.CurrentPhoto.Id" alt="Photo of @item.Title" width="360" height="260">
+            }
+            else
+            {
+              <partial name="_Icon" model="icon" />
+            }
+          </div>
+          @if (Model.Photos.Count > 1)
+          {
+            <ul class="thumbs" aria-label="Photos">
+              @for (var i = 0; i < Model.Photos.Count; i++)
+              {
+                var ph = Model.Photos[i];
+                <li>
+                  <a href="@here?photo=@ph.Id" aria-current="@(Model.CurrentPhoto?.Id == ph.Id ? "true" : null)">
+                    <img src="/photo/@ph.Id" alt="Photo @(i + 1)" width="64" height="48" loading="lazy">
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+          <span class="tag__meta"><span>@item.Code · @item.KindLabel</span><span>@item.DateShort</span></span>
+          <span class="tag__title tag__title--big">@item.Title</span>
+          <span class="tag__stamp tag__stamp--big"><partial name="_Stamp" model="stamp" /></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item__info">
+      <h1 class="item__title">@item.Title</h1>
+      <dl class="facts item__facts">
+        <dt>Status</dt><dd>@item.StatusLabel @(item.IsLost ? "lost" : "found") report</dd>
+        <dt>@item.KindLabel</dt><dd class="num">@item.DateLong</dd>
+        <dt>Where</dt><dd>@item.Place</dd>
+        <dt>Category</dt><dd>@item.CategoryName</dd>
+        @if (item.IsFound)
+        {
+          <dt>Held at</dt><dd>@(item.HeldAtName ?? "The finder still has it")</dd>
+        }
+        <dt>Posted by</dt>
+        <dd>
+          <span class="mini-profile">
+            <strong>@item.ReporterName</strong>
+            <span class="muted">@Ketemu.Helpers.Fmt.Plural(Model.ReporterPosted, "item") posted, @Model.ReporterReturned returned. Posted @item.Posted.</span>
+          </span>
+        </dd>
+      </dl>
+
+      @if (!string.IsNullOrEmpty(item.Description))
+      {
+        <blockquote class="pen-note">@item.Description</blockquote>
+      }
+
+      @if (!Model.CanManage)
+      {
+        <div class="actions item__actions">
+          @if (item.IsFound && item.IsOpen && Model.ClaimBlock == null && Model.MyClaim == null)
+          {
+            <a class="btn btn--primary" href="#claim">Claim this item</a>
+          }
+          @if (!Model.SignedIn)
+          {
+            <a class="btn btn--outline" href="/login?next=@Uri.EscapeDataString(here)">Save to watchlist</a>
+          }
+          else if (Model.Watching)
+          {
+            <form method="post" action="/watchlist/remove" class="inline" asp-antiforgery="true">
+              <input type="hidden" name="itemId" value="@item.Id"><input type="hidden" name="back" value="@here">
+              <button class="btn btn--outline" type="submit">Remove from watchlist</button>
+            </form>
+          }
+          else
+          {
+            <form method="post" action="/watchlist/add" class="inline" asp-antiforgery="true">
+              <input type="hidden" name="itemId" value="@item.Id">
+              <button class="btn btn--outline" type="submit">Save to watchlist</button>
+            </form>
+          }
+        </div>
+      }
+      @if (Model.CanManage)
+      {
+        <div class="actions item__actions">
+          @if (Model.IsReporter && item.IsFound && item.Status == "claimed")
+          {
+            <form method="post" action="@here/returned" class="inline" asp-antiforgery="true"><button class="btn btn--primary" type="submit">Mark returned</button></form>
+          }
+          @if (item.IsLost && item.IsOpen)
+          {
+            <form method="post" action="@here/recovered" class="inline" asp-antiforgery="true"><button class="btn btn--primary" type="submit">I got it back</button></form>
+          }
+          <a class="btn btn--outline" href="@here/edit">Edit report</a>
+          @if (item.IsOpen)
+          {
+            <form method="post" action="@here/close" class="inline" asp-antiforgery="true" data-confirm="Close this report?" data-confirm-text="It comes off the board. You can reopen it later from this page.">
+              <button class="btn btn--quiet" type="submit">Close report</button>
+            </form>
+          }
+          @if (item.Status == "closed")
+          {
+            <form method="post" action="@here/reopen" class="inline" asp-antiforgery="true"><button class="btn btn--outline" type="submit">Reopen report</button></form>
+          }
+          <form method="post" action="@here/delete" class="inline" asp-antiforgery="true" data-confirm="Delete @item.Code?" data-confirm-text="The report, its photos, claims and comments are removed for good.">
+            <button class="btn btn--danger" type="submit">Delete report</button>
+          </form>
+        </div>
+        @if (!Model.IsReporter)
+        {
+          <p class="muted">You are changing this report as the SKK desk.</p>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="grid item__lower">
+    <section class="item__claims" id="claim" aria-labelledby="claim-title">
+      @if (item.IsFound && (Model.IsReporter || (Model.CanManage && Model.Incoming.Count > 0)))
+      {
+        <h2 id="claim-title">Claims on this item</h2>
+        @if (Model.Incoming.Count == 0)
+        {
+          <p class="muted">No claims yet. When someone claims it, you will see their proof here and get a notification.</p>
+        }
+        else
+        {
+          <ol class="claim-list">
+            @foreach (var cl in Model.Incoming)
+            {
+              var st = (cl.Status, cl.StatusLabel, "-3", (string?)"small", false);
+              <li class="claim-row claim-row--@cl.Status">
+                <div class="claim-row__head">
+                  <a class="claim-row__no num" href="/claims/@cl.Id">@cl.Number</a>
+                  <partial name="_Stamp" model="st" />
+                </div>
+                <p><strong>@cl.ClaimantName</strong> <span class="muted">filed @cl.Filed@(cl.MeetLocationName != null ? $", wants to meet at {cl.MeetLocationName}" : "").</span></p>
+                <blockquote class="pen-note pen-note--small">@cl.Proof</blockquote>
+                @if (Model.IsReporter && cl.IsPending && item.IsOpen)
+                {
+                  <div class="actions">
+                    <form method="post" action="/claims/@cl.Id/approve" class="inline" asp-antiforgery="true"><button class="btn btn--primary" type="submit">Approve claim</button></form>
+                    <form method="post" action="/claims/@cl.Id/reject" class="inline" asp-antiforgery="true" data-confirm="Reject this claim?" data-confirm-text="@cl.ClaimantName will be told the claim was not approved.">
+                      <button class="btn btn--danger" type="submit">Reject claim</button>
+                    </form>
+                  </div>
+                }
+              </li>
+            }
+          </ol>
+        }
+      }
+      else if (item.IsFound)
+      {
+        <h2 id="claim-title">Your claim</h2>
+        @if (!Model.SignedIn)
+        {
+          <p class="muted">Is this yours? Log in to tell the finder something only the owner would know.</p>
+          <p><a class="btn btn--primary" href="/login?next=@Uri.EscapeDataString(here + "#claim")">Log in to claim</a></p>
+        }
+        else if (Model.MyClaim != null)
+        {
+          <partial name="_TicketCompact" model="Model.MyClaim" />
+        }
+        else if (Model.ClaimBlock != null)
+        {
+          <p class="muted">@Model.ClaimBlock</p>
+        }
+        else
+        {
+          <form class="form" method="post" action="@here/claims" asp-antiforgery="true" novalidate>
+            <partial name="_ClaimFields" model="(Model.ClaimForm, Model.Posts)" />
+            <div class="actions"><button class="btn btn--primary" type="submit">File claim</button></div>
+          </form>
+        }
+      }
+      else
+      {
+        <h2 id="claim-title">Seen it?</h2>
+        @if (Model.IsReporter)
+        {
+          <p class="muted">When someone spots it they will comment here, and you get a notification. If you find it yourself, choose I got it back.</p>
+        }
+        else
+        {
+          <p class="muted">Leave a sighting in the comments so @item.ReporterFirstName gets a notification. If you picked it up, hand it to an SKK post and report it as found.</p>
+          <p><a class="btn btn--outline" href="/items/new?kind=found">I found something</a></p>
+        }
+      }
+    </section>
+
+    <section class="item__comments" aria-labelledby="comments-title">
+      <h2 id="comments-title">Sightings and comments</h2>
+      @if (Model.Comments.Count == 0)
+      {
+        <p class="muted">No comments yet. Seen something like it? Say where and when.</p>
+      }
+      else
+      {
+        <ol class="comments">
+          @foreach (var cm in Model.Comments)
+          {
+            var mine = cm.AuthorId == Model.MeId;
+            <li class="comment" id="comment-@cm.Id">
+              <p class="comment__meta"><strong>@(mine ? "You" : cm.AuthorName)</strong>, <span class="num">@cm.When</span>@(cm.Edited ? " (edited)" : "")</p>
+              <p class="comment__body">@cm.Body</p>
+              @if (mine || Model.IsAdmin)
+              {
+                <div class="actions comment__actions">
+                  @if (mine)
+                  {
+                    <button class="btn btn--link" type="button" data-toggle="edit-@cm.Id">Edit</button>
+                  }
+                  <form method="post" action="/comments/@cm.Id/delete" class="inline" asp-antiforgery="true" data-confirm="Delete this comment?" data-confirm-text="It disappears from the thread for everyone.">
+                    <button class="btn btn--danger" type="submit">Delete</button>
+                  </form>
+                </div>
+                @if (mine)
+                {
+                  <form class="form comment__edit" id="edit-@cm.Id" method="post" action="/comments/@cm.Id/edit" asp-antiforgery="true" hidden>
+                    <div class="field">
+                      <label class="field__label" for="edit-body-@cm.Id">Edit your comment</label>
+                      <textarea class="pen" id="edit-body-@cm.Id" name="body" rows="2" maxlength="1000" required>@cm.Body</textarea>
+                    </div>
+                    <div class="actions"><button class="btn btn--dark" type="submit">Save comment</button></div>
+                  </form>
+                }
+              }
+            </li>
+          }
+        </ol>
+      }
+      @if (Model.SignedIn)
+      {
+        var bodyErr = ViewData.ModelState.TryGetValue("body", out var be) ? be.Errors.FirstOrDefault()?.ErrorMessage : null;
+        <form class="form comments__new" method="post" action="/comments" asp-antiforgery="true" novalidate>
+          <input type="hidden" name="itemId" value="@item.Id">
+          <div class="field@(bodyErr != null ? " field--error" : "")">
+            <label class="field__label" for="new-comment">Add a sighting or comment</label>
+            <textarea class="pen" id="new-comment" name="body" rows="2" maxlength="1000" placeholder="I think I saw this at..." required aria-invalid="@(bodyErr != null ? "true" : null)" aria-describedby="@(bodyErr != null ? "new-comment-err" : null)">@Model.CommentDraft</textarea>
+            @if (bodyErr != null) { <p class="field__error" id="new-comment-err">@bodyErr</p> }
+          </div>
+          <div class="actions"><button class="btn btn--dark" type="submit">Post comment</button></div>
+        </form>
+      }
+      else
+      {
+        <p><a href="/login?next=@Uri.EscapeDataString(here + "#comments-title")">Log in</a> to add a sighting or comment.</p>
+      }
+    </section>
+  </div>
+</div>

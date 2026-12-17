@@ -1,0 +1,15 @@
+@{
+    var raw = TempData["flash"] as string;
+}
+@if (!string.IsNullOrEmpty(raw))
+{
+    var parts = raw.Split('|', 2);
+    var type = parts[0];
+    var message = parts.Length > 1 ? parts[1] : "";
+    <div class="toast toast--@type" role="@(type == "error" ? "alert" : "status")" data-toast>
+      <p class="toast__text">@message</p>
+      <button type="button" class="toast__close" data-toast-close aria-label="Dismiss message">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>
+      </button>
+    </div>
+}

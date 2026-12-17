@@ -1,0 +1,16 @@
+@model Claim
+@{ var stamp = (Model.Status, Model.StatusLabel, "-3", (string?)"small", false); }
+<article class="ticket ticket--compact ticket--@Model.Status">
+  <div class="ticket__main">
+    <p class="ticket__kicker">Claim ticket</p>
+    <h2 class="ticket__number"><a href="/claims/@Model.Id">@Model.Number</a></h2>
+    <p class="ticket__item">@Model.ItemTitle</p>
+    <p class="ticket__status"><partial name="_Stamp" model="stamp" /> <span>@Model.StatusLine</span></p>
+    <p class="ticket__line muted">Filed @Model.Filed@(Model.PickupPost != null ? $". Pickup at {Model.PickupPost}" : "").</p>
+  </div>
+  <div class="ticket__stub" aria-label="Stub for claim @Model.Number">
+    <span class="ticket__keep">Keep</span>
+    <span class="ticket__stubno">@Model.Stub</span>
+    <span class="ticket__stubcode">@Model.ItemCode</span>
+  </div>
+</article>

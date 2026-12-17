@@ -1,0 +1,69 @@
+@model LedgerViewModel
+@{
+    ViewData["Title"] = "Desk ledger";
+    ViewData["Active"] = "admin";
+    string Are(long n, string word) => n == 1 ? $"1 {word} is" : $"{n} {word}s are";
+    (string, string, string, string?, bool) S(string css, string word, string tilt) => (css, word, tilt, "small", false);
+    var lost = S("lost", "Lost", "-3");
+    var found = S("found", "Found", "2");
+    var claimed = S("claimed", "Claimed", "-3");
+    var returned = S("returned", "Returned", "-3");
+    var closed = S("closed", "Closed", "-3");
+}
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-head__text">
+      <h1>Desk ledger</h1>
+      <p>Where every tag stands today. @Are(Model.OpenFound, "found item") waiting for an owner, @Are(Model.OpenLost, "lost report") still open, and @Are(Model.PendingClaims, "claim") waiting for a finder&rsquo;s answer.</p>
+    </div>
+  </div>
+  <partial name="_AdminNav" model="@("ledger")" />
+
+  <section aria-labelledby="status-title" class="ledger-block">
+    <h2 id="status-title">Items by status</h2>
+    <div class="table-box table-box--narrow">
+      <table class="table table--compact">
+        <caption class="visually-hidden">Items by status</caption>
+        <thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col" class="num">Items</th></tr></thead>
+        <tbody>
+          <tr id="status-open"><td class="nowrap"><partial name="_Stamp" model="lost" /> <partial name="_Stamp" model="found" /></td><td>Open, waiting on the board</td><td class="num">@Model.ByStatus["open"]</td></tr>
+          <tr id="status-claimed"><td><partial name="_Stamp" model="claimed" /></td><td>Claim approved, handover pending</td><td class="num">@Model.ByStatus["claimed"]</td></tr>
+          <tr id="status-returned"><td><partial name="_Stamp" model="returned" /></td><td>Back with the owner</td><td class="num">@Model.ByStatus["returned"]</td></tr>
+          <tr id="status-closed"><td><partial name="_Stamp" model="closed" /></td><td>Closed by the person who posted it</td><td class="num">@Model.ByStatus["closed"]</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="newest-title" class="ledger-block">
+    <h2 id="newest-title">Newest reports</h2>
+    @if (Model.Newest.Count == 0)
+    {
+      <p class="muted">No reports yet. They will appear here as students post them.</p>
+    }
+    else
+    {
+      <div class="table-box">
+        <table class="table table--wide">
+          <caption class="visually-hidden">Newest reports</caption>
+          <thead><tr><th scope="col">Code</th><th scope="col">Item</th><th scope="col">Kind</th><th scope="col">Stamp</th><th scope="col">Place</th><th scope="col">Posted by</th><th scope="col">Date</th></tr></thead>
+          <tbody>
+            @foreach (var it in Model.Newest)
+            {
+              var st = S(it.StampClass, it.StatusLabel, "-2");
+              <tr>
+                <td class="num"><a href="/items/@it.Id">@it.Code</a></td>
+                <td>@it.Title</td>
+                <td>@it.KindLabel</td>
+                <td class="nowrap"><partial name="_Stamp" model="st" /></td>
+                <td>@it.LocationName</td>
+                <td>@it.ReporterName</td>
+                <td class="num">@it.DateShort</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

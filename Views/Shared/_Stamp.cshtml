@@ -1,0 +1,3 @@
+@* Ink stamp. Model: (css class, word, tilt, size, press) *@
+@model (string Css, string Word, string Tilt, string? Size, bool Press)
+<span class="stamp stamp--@Model.Css@(Model.Press ? " stamp--press" : "")@(Model.Size != null ? " stamp--" + Model.Size : "")" style="--tilt:@(Model.Tilt)deg">@Model.Word</span>

@@ -1,0 +1,2 @@
+@model (string Name, int Size, string? Label)
+<svg class="icon" width="@Model.Size" height="@Model.Size" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" @if (Model.Label == null) { <text>aria-hidden="true"</text> } else { <text>role="img" aria-label="@Model.Label"</text> }><path d="@Ketemu.Helpers.Icons.Path(Model.Name)" vector-effect="non-scaling-stroke"/></svg>

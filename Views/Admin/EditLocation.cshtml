@@ -1,0 +1,21 @@
+@model LocationFormViewModel
+@{
+    ViewData["Title"] = "Edit location";
+    ViewData["Active"] = "admin";
+}
+<div class="wrap auth">
+  <div class="auth__text">
+    <p><a href="/admin/locations">Back to locations</a></p>
+    <h1>Edit location</h1>
+    <p>Turning off the SKK post option removes it from the pickup list. Items it already holds keep showing it.</p>
+  </div>
+  <form class="panel form auth__form" method="post" action="/admin/locations/@Model.Id/edit" asp-antiforgery="true" novalidate>
+    <pen-field for="Name" label="Name" maxlength="80" required />
+    <pen-field for="Zone" label="Zone (optional)" maxlength="40" />
+    <label class="check"><input type="checkbox" name="SkkPost" value="true" checked="@Model.SkkPost"> This is an SKK post</label>
+    <div class="actions">
+      <button class="btn btn--primary" type="submit">Save location</button>
+      <a class="btn btn--quiet" href="/admin/locations">Cancel</a>
+    </div>
+  </form>
+</div>

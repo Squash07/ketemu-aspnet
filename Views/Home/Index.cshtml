@@ -1,0 +1,143 @@
+@model BoardViewModel
+@{
+    ViewData["Title"] = "Campus lost and found";
+    ViewData["Active"] = "board";
+    var f = Model.Filter;
+    string? Cur(bool on) => on ? "true" : null;
+}
+<section class="hero wrap" aria-labelledby="hero-title">
+  <div class="hero__text">
+    <h1 id="hero-title" class="hero__title">Lost it on campus? Someone probably handed it in.</h1>
+    <p class="hero__lede">Ketemu is the shared lost-property board for ITS. Post what you lost or found, prove an item is yours, and pick it up at an SKK security post.</p>
+    <div class="actions">
+      <a class="btn btn--primary btn--big" href="/items/new?kind=lost">I lost something</a>
+      <a class="btn btn--outline btn--big" href="/items/new?kind=found">I found something</a>
+    </div>
+    <p class="hero__note">
+      @if (Model.ReturnedThisMonth == 1) { <text>1 item went back to its owner this month.</text> }
+      else if (Model.ReturnedThisMonth > 1) { <text>@Model.ReturnedThisMonth items went back to their owners this month.</text> }
+      else { <text>Every returned item gets stamped here, so the board shows what is still waiting.</text> }
+    </p>
+  </div>
+  <div class="hero__hang">
+    <div class="hook" aria-hidden="true"></div>
+    <div class="swing">
+      <div class="swing__string" aria-hidden="true"></div>
+      <form class="hero-tag" method="get" action="/" role="search" data-live-search>
+        <span class="hero-tag__eyelet" aria-hidden="true"></span>
+        <label class="hero-tag__label" for="hero-q">What are you looking for?</label>
+        <input class="pen hero-tag__input" id="hero-q" name="q" type="search" value="@f.Q" placeholder="Wallet, KTM, umbrella" autocomplete="off" maxlength="80">
+        <div class="hero-tag__chips">
+          @foreach (var chip in new[] { "Wallet", "KTM", "Key", "Charger" })
+          {
+            <a class="chip" href="/?q=@chip#board" data-chip="@chip">@chip</a>
+          }
+        </div>
+        <span class="hero-tag__hint">Searches the board below as you type.</span>
+        <button class="visually-hidden" type="submit">Search</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="board" class="board-section" aria-labelledby="board-title">
+  <div class="wrap">
+    <div class="board-bar">
+      <h2 id="board-title">The board</h2>
+      <nav class="seg" aria-label="Show">
+        <a href="@Model.Link(kind: null)" aria-current="@Cur(f.Kind == null)">All <span class="num">@Model.CountAll</span></a>
+        <a href="@Model.Link(kind: "lost")" aria-current="@Cur(f.Kind == "lost")">Lost <span class="num">@Model.CountLost</span></a>
+        <a href="@Model.Link(kind: "found")" aria-current="@Cur(f.Kind == "found")">Found <span class="num">@Model.CountFound</span></a>
+      </nav>
+      <form class="board-filters" method="get" action="/#board" data-autosubmit>
+        @if (f.Kind != null) { <input type="hidden" name="kind" value="@f.Kind"> }
+        @if (f.Q != null) { <input type="hidden" name="q" value="@f.Q"> }
+        <label class="inline-field"><span>Category</span>
+          <select class="select" name="category">
+            <option value="">All</option>
+            @foreach (var c in Model.Categories)
+            {
+              <option value="@c.Id" selected="@(f.CategoryId == c.Id)">@c.Name</option>
+            }
+          </select>
+        </label>
+        <label class="inline-field"><span>Place</span>
+          <select class="select" name="place">
+            <option value="">Anywhere</option>
+            @foreach (var l in Model.Locations)
+            {
+              <option value="@l.Id" selected="@(f.LocationId == l.Id)">@l.Name</option>
+            }
+          </select>
+        </label>
+        <label class="inline-field"><span>Status</span>
+          <select class="select" name="status">
+            <option value="">Still on the board</option>
+            @foreach (var s in new[] { "open", "claimed", "returned", "closed" })
+            {
+              <option value="@s" selected="@(f.Status == s)">@(char.ToUpperInvariant(s[0]) + s[1..])</option>
+            }
+          </select>
+        </label>
+        <button class="btn btn--outline" type="submit" data-hide-with-js>Apply</button>
+      </form>
+    </div>
+
+    <div id="board-results" aria-live="polite">
+      @if (f.IsFiltered)
+      {
+        <p class="board-summary">
+          @(Ketemu.Helpers.Fmt.Plural(Model.Paging.Total, "tag") + (f.Q != null ? $" match ‘{f.Q}’" : "") + ".")
+          <a href="/#board">Clear filters</a>
+        </p>
+      }
+      @if (Model.Items.Count == 0)
+      {
+        <div class="empty">
+          <div class="empty__tag" aria-hidden="true"></div>
+          @if (f.Q != null)
+          {
+            <h3>Nothing matches &lsquo;@f.Q&rsquo;.</h3>
+            <p>Report it as lost, so people who find it know who to look for.</p>
+          }
+          else if (f.IsFiltered)
+          {
+            <h3>No tags with these filters.</h3>
+            <p>Try another category, place or status, or report what you are looking for.</p>
+          }
+          else
+          {
+            <h3>The board is empty.</h3>
+            <p>Nothing has been handed in yet. Report the first item.</p>
+          }
+          <div class="actions">
+            <a class="btn btn--primary" href="/items/new?kind=lost@(f.Q != null ? "&title=" + Uri.EscapeDataString(f.Q) : "")">Report a lost item</a>
+            @if (f.IsFiltered) { <a class="btn btn--outline" href="/#board">Clear filters</a> }
+          </div>
+        </div>
+      }
+      else
+      {
+        <ul class="board">
+          @foreach (var it in Model.Items)
+          {
+            <li class="board__slot"><partial name="_Tag" model="it" /></li>
+          }
+        </ul>
+        <partial name="_Pager" model="Model" />
+      }
+    </div>
+  </div>
+</section>
+
+<section class="how" aria-labelledby="how-title">
+  <div class="wrap how__inner">
+    <h2 id="how-title">How a handover works</h2>
+    <ol class="how__steps">
+      <li><span class="how__n">1</span><b>Report the item</b><span>Say what it is, where and when. The finder adds which SKK post is holding it.</span></li>
+      <li><span class="how__n">2</span><b>File a claim</b><span>Describe something only the owner would know: a sticker, the lock screen, what&rsquo;s inside.</span></li>
+      <li><span class="how__n">3</span><b>Meet at a post</b><span>When the finder approves, your claim ticket shows the post to meet at.</span></li>
+      <li><span class="how__n">4</span><b>Stamp it returned</b><span>The finder marks it returned, and the tag gets its last stamp.</span></li>
+    </ol>
+  </div>
+</section>

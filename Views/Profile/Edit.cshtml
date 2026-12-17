@@ -1,0 +1,24 @@
+@model ProfileEditViewModel
+@{
+    ViewData["Title"] = "Edit profile";
+    ViewData["Active"] = "profile";
+}
+<div class="wrap auth">
+  <div class="auth__text">
+    <p><a href="/profile">Back to your profile</a></p>
+    <h1>Edit profile</h1>
+    <p>Finders see your name and NRP on claims. Your email and phone appear on a claim ticket only after a claim is approved.</p>
+  </div>
+  <form class="panel form auth__form" method="post" action="/profile/edit" asp-antiforgery="true" novalidate>
+    <div class="form__row">
+      <pen-field for="Nrp" label="NRP" maxlength="12" required />
+      <pen-field for="Phone" label="Phone (optional)" type="tel" maxlength="20" autocomplete="tel" />
+    </div>
+    <pen-field for="FullName" label="Full name" maxlength="100" autocomplete="name" required />
+    <pen-field for="Email" label="Email" type="email" maxlength="120" autocomplete="email" required />
+    <div class="actions">
+      <button class="btn btn--primary" type="submit">Save profile</button>
+      <a class="btn btn--quiet" href="/profile">Cancel</a>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,21 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+    ViewData["Active"] = "login";
+}
+<div class="wrap auth">
+  <div class="auth__text">
+    <h1>Log in</h1>
+    <p>Use the email you registered with. You need an account to report items, file claims and save tags to your watchlist.</p>
+    <p>New here? <a href="/register">Create an account</a>. It takes a minute.</p>
+  </div>
+  <form class="panel form auth__form" method="post" action="/login" asp-antiforgery="true" novalidate>
+    <input type="hidden" name="Next" value="@Model.Next">
+    <pen-field for="Email" label="Email" type="email" autocomplete="email" required />
+    <pen-field for="Password" label="Password" type="password" autocomplete="current-password" required />
+    <div class="actions">
+      <button class="btn btn--primary" type="submit">Log in</button>
+      <a class="btn btn--quiet" href="/register">Register</a>
+    </div>
+  </form>
+</div>

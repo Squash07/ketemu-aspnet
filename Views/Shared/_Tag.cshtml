@@ -1,0 +1,18 @@
+@model Item
+<a class="tag" href="/items/@Model.Id" style="--tilt:@(Model.Tilt)deg">
+  <span class="tag__eyelet" aria-hidden="true"></span>
+  <span class="tag__well">
+    @if (Model.CoverPhotoId.HasValue)
+    {
+      <img src="/photo/@Model.CoverPhotoId" alt="" loading="lazy" width="220" height="120">
+    }
+    else
+    {
+      <partial name="_Icon" model="(Model.Icon, 48, (string?)null)" />
+    }
+  </span>
+  <span class="tag__meta"><span>@Model.Code · @Model.KindLabel</span><span>@Model.DateShort</span></span>
+  <span class="tag__title">@Model.Title</span>
+  <span class="tag__place">@Model.Place</span>
+  <span class="tag__stamp"><partial name="_Stamp" model="(Model.StampClass, Model.StatusLabel, Model.StampTilt, (string?)null, false)" /></span>
+</a>

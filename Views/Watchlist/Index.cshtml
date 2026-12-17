@@ -1,0 +1,65 @@
+@model List<WatchlistEntry>
+@{
+    ViewData["Title"] = "Watchlist";
+    ViewData["Active"] = "watchlist";
+}
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-head__text">
+      <h1>Watchlist</h1>
+      <p>Tags you are keeping an eye on. When one is claimed, returned, closed or gets a comment, you get a notification. Notes here are private to you.</p>
+    </div>
+  </div>
+  @if (Model.Count == 0)
+  {
+    <div class="empty">
+      <div class="empty__tag" aria-hidden="true"></div>
+      <h2>Nothing saved yet.</h2>
+      <p>Open any tag on the board and choose Save to watchlist. It is handy for a friend&rsquo;s lost item, or one that might be yours.</p>
+      <div class="actions"><a class="btn btn--primary" href="/#board">Browse the board</a></div>
+    </div>
+  }
+  else
+  {
+    <ul class="watch">
+      @foreach (var w in Model)
+      {
+        var it = w.Item;
+        <li class="watch__row" id="w-@it.Id">
+          <div class="watch__tag tag-frame"><partial name="_Tag" model="it" /></div>
+          <div class="watch__body">
+            <h2 class="watch__title"><a href="/items/@it.Id">@it.Title</a></h2>
+            <p class="muted">@it.Code, @(it.IsOpen ? "still open" : it.Status). Saved @w.Saved.</p>
+            <div class="watch__note">
+              <p class="field__label">Your note</p>
+              @if (string.IsNullOrEmpty(w.Note))
+              {
+                <p class="muted">No note yet.</p>
+              }
+              else
+              {
+                <p class="pen-note pen-note--small">@w.Note</p>
+              }
+            </div>
+            <div class="actions">
+              <button class="btn btn--outline" type="button" data-toggle="note-@it.Id">@(string.IsNullOrEmpty(w.Note) ? "Add note" : "Edit note")</button>
+              <form method="post" action="/watchlist/remove" class="inline" asp-antiforgery="true" data-confirm="Remove @it.Code from your watchlist?" data-confirm-text="You will stop getting notifications about it.">
+                <input type="hidden" name="itemId" value="@it.Id">
+                <button class="btn btn--danger" type="submit">Remove</button>
+              </form>
+            </div>
+            <form class="form watch__noteform" id="note-@it.Id" method="post" action="/watchlist/note" asp-antiforgery="true" hidden>
+              <input type="hidden" name="itemId" value="@it.Id">
+              <div class="field">
+                <label class="field__label" for="note-field-@it.Id">Private note</label>
+                <input class="pen" id="note-field-@it.Id" name="note" type="text" maxlength="140" value="@w.Note" aria-describedby="note-hint-@it.Id">
+                <p class="field__hint" id="note-hint-@it.Id">Up to 140 characters. Leave it empty to clear the note.</p>
+              </div>
+              <div class="actions"><button class="btn btn--dark" type="submit">Save note</button></div>
+            </form>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

@@ -1,0 +1,96 @@
+@model ClaimTicketViewModel
+@{
+    var c = Model.Claim;
+    ViewData["Title"] = $"Claim {c.Number}";
+    ViewData["Active"] = "claims";
+    var stamp = (c.Status, c.StatusLabel, "-3", (string?)"small", false);
+}
+<div class="wrap">
+  <p class="crumb"><a href="@(Model.IsClaimant ? "/claims" : $"/items/{c.ItemId}#claim")">@(Model.IsClaimant ? "All my claims" : $"Back to {c.ItemCode}")</a></p>
+  <div class="grid ticket-page">
+    <div class="ticket-page__main">
+      <article class="ticket ticket--@c.Status">
+        <div class="ticket__main">
+          <p class="ticket__kicker">Claim ticket</p>
+          <h1 class="ticket__number">@c.Number</h1>
+          <p class="ticket__item">@c.ItemTitle</p>
+          <p class="ticket__status"><partial name="_Stamp" model="stamp" /> <span>@c.StatusLine</span></p>
+          <dl class="ticket__facts">
+            <dt>Item</dt><dd><a href="/items/@c.ItemId">@c.ItemCode</a> @c.ItemTitle</dd>
+            <dt>Claimant</dt><dd>@c.ClaimantName</dd>
+            <dt>Finder</dt><dd>@c.FinderName</dd>
+            <dt>Pickup post</dt><dd>@(c.PickupPost ?? "Agree on a post with the finder")</dd>
+            <dt>Filed</dt><dd class="num">@c.FiledDate</dd>
+            @if (c.Decided != null) { <dt>Decided</dt><dd>@c.Decided</dd> }
+            @if (c.IsApproved)
+            {
+              @if (Model.IsClaimant)
+              {
+                <dt>Contact finder</dt><dd>@c.FinderEmail@if (c.FinderPhone != null) {<text>, </text><span class="num">@c.FinderPhone</span>}</dd>
+              }
+              else
+              {
+                <dt>Contact claimant</dt><dd>@c.ClaimantEmail@if (c.ClaimantPhone != null) {<text>, </text><span class="num">@c.ClaimantPhone</span>}</dd>
+              }
+            }
+          </dl>
+          <div class="ticket__proof">
+            <p class="field__label">Proof of ownership</p>
+            <blockquote class="pen-note pen-note--small">@c.Proof</blockquote>
+          </div>
+          <div class="actions">
+            @if (Model.IsClaimant && c.IsPending)
+            {
+              <a class="btn btn--outline" href="/claims/@c.Id/edit">Edit proof</a>
+            }
+            @if (Model.IsFinder && c.IsPending && c.ItemStatus == "open")
+            {
+              <form method="post" action="/claims/@c.Id/approve" class="inline" asp-antiforgery="true"><button class="btn btn--primary" type="submit">Approve claim</button></form>
+              <form method="post" action="/claims/@c.Id/reject" class="inline" asp-antiforgery="true" data-confirm="Reject this claim?" data-confirm-text="@c.ClaimantName will be told the claim was not approved.">
+                <button class="btn btn--danger" type="submit">Reject claim</button>
+              </form>
+            }
+            @if (Model.IsFinder && c.IsApproved && c.ItemStatus == "claimed")
+            {
+              <form method="post" action="/items/@c.ItemId/returned" class="inline" asp-antiforgery="true"><button class="btn btn--primary" type="submit">Mark returned</button></form>
+            }
+            @if (Model.IsClaimant && c.IsActive && c.ItemStatus != "returned")
+            {
+              <form method="post" action="/claims/@c.Id/cancel" class="inline" asp-antiforgery="true" data-confirm="Cancel claim @c.Number?" data-confirm-text="@(c.IsApproved ? "The item goes back on the board for others to claim." : "The finder will see that you withdrew it.")">
+                <button class="btn btn--danger" type="submit">Cancel claim</button>
+              </form>
+            }
+          </div>
+        </div>
+        <div class="ticket__stub" aria-label="Stub for claim @c.Number">
+          <span class="ticket__keep">Keep</span>
+          <span class="ticket__stubno">@c.Stub</span>
+          <span class="ticket__stubcode">@c.ItemCode</span>
+        </div>
+      </article>
+    </div>
+    <aside class="ticket-page__aside" aria-label="What happens next">
+      <h2>What happens next</h2>
+      @if (c.IsPending)
+      {
+        <p>The finder reads the proof and approves or rejects the claim. The claimant gets a notification either way, and can still edit the proof until then.</p>
+      }
+      else if (c.IsApproved && c.ItemStatus == "returned")
+      {
+        <p>This item has been handed over and stamped returned. Nothing else to do.</p>
+      }
+      else if (c.IsApproved)
+      {
+        <p>Meet at <strong>@(c.PickupPost ?? "the post you agreed on")</strong> and show the stub number <strong class="num">@c.Number</strong>. Bring your KTM. After the handover the finder marks the item returned.</p>
+      }
+      else if (c.Status == "rejected")
+      {
+        <p>The finder was not convinced, or matched the item to someone else. If you are sure it is yours, add a comment on the item with more detail.</p>
+      }
+      else
+      {
+        <p>This claim was withdrawn. If the item is still open, a new claim can be filed from its page.</p>
+      }
+    </aside>
+  </div>
+</div>

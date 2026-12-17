@@ -1,0 +1,21 @@
+@model DeleteAccountViewModel
+@{
+    ViewData["Title"] = "Delete account";
+    ViewData["Active"] = "profile";
+}
+<div class="wrap auth">
+  <div class="auth__text">
+    <p><a href="/profile">Back to your profile</a></p>
+    <h1>Delete your account</h1>
+    <p>This removes your account together with every item you posted, your claims, comments, watchlist and notifications. It cannot be undone.</p>
+    <p>If you only want to take an item off the board, close that report instead.</p>
+  </div>
+  <form class="panel form auth__form auth__form--danger" method="post" action="/profile/delete" asp-antiforgery="true" novalidate
+        data-confirm="Delete your account?" data-confirm-text="Your items, claims, comments and watchlist are removed too. This cannot be undone.">
+    <pen-field for="Password" label="Your password" type="password" hint="We ask again so nobody can delete your account from an unlocked laptop." autocomplete="current-password" required />
+    <div class="actions">
+      <button class="btn btn--danger" type="submit">Delete my account</button>
+      <a class="btn btn--outline" href="/profile">Keep my account</a>
+    </div>
+  </form>
+</div>

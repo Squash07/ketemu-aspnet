@@ -1,0 +1,23 @@
+@model ErrorViewModel
+@{
+    var tooLarge = Model.Code == 413;
+    ViewData["Title"] = tooLarge ? "Upload too large" : "Form expired";
+}
+<div class="wrap error-page">
+  <div class="error-page__tag" aria-hidden="true"><span class="tag__eyelet"></span><span class="error-page__code">@Model.Code</span></div>
+  <div class="error-page__text">
+    @if (tooLarge)
+    {
+      <h1>That upload is too large.</h1>
+      <p>Photos can be at most 1 MB each, and 3 per item. Nothing was saved. Go back, pick smaller photos and try again.</p>
+    }
+    else
+    {
+      <h1>That form has expired.</h1>
+      <p>The page was open too long or the security token was missing, so nothing was saved. Go back, reload the page and try again.</p>
+    }
+    <div class="actions">
+      <a class="btn btn--primary" href="/">Go to the board</a>
+    </div>
+  </div>
+</div>

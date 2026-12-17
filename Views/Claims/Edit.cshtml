@@ -1,0 +1,19 @@
+@model ClaimEditViewModel
+@{
+    ViewData["Title"] = $"Edit claim {Model.Claim.Number}";
+    ViewData["Active"] = "claims";
+}
+<div class="wrap auth">
+  <div class="auth__text">
+    <p><a href="/claims/@Model.Claim.Id">Back to ticket @Model.Claim.Number</a></p>
+    <h1>Edit your proof</h1>
+    <p>You can change the proof and the pickup post until the finder decides. They see only the latest version.</p>
+  </div>
+  <form class="panel form auth__form" method="post" action="/claims/@Model.Claim.Id/edit" asp-antiforgery="true" novalidate>
+    <partial name="_ClaimFields" model="(Model.Form, Model.Posts)" />
+    <div class="actions">
+      <button class="btn btn--primary" type="submit">Save claim</button>
+      <a class="btn btn--quiet" href="/claims/@Model.Claim.Id">Cancel</a>
+    </div>
+  </form>
+</div>

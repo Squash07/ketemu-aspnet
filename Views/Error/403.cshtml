@@ -1,0 +1,15 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Not your tag";
+}
+<div class="wrap error-page">
+  <div class="error-page__tag" aria-hidden="true"><span class="tag__eyelet"></span><span class="error-page__code">@Model.Code</span></div>
+  <div class="error-page__text">
+    <h1>That is behind the desk.</h1>
+    <p>This page or action belongs to someone else, or it is only for the SKK desk.</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="/">Go to the board</a>
+      @if (User.Identity?.IsAuthenticated != true) { <a class="btn btn--outline" href="/login">Log in</a> }
+    </div>
+  </div>
+</div>

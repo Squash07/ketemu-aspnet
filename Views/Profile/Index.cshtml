@@ -1,0 +1,33 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Your profile";
+    ViewData["Active"] = "profile";
+    var u = Model.User;
+}
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-head__text">
+      <h1>@u.FullName</h1>
+      <p>Member since @u.CreatedAt.ToString("d MMMM yyyy"). You posted @Model.Posted item@(Model.Posted == 1 ? "" : "s"), and @Model.Returned of them @(Model.Returned == 1 ? "is" : "are") back with @(Model.Returned == 1 ? "its" : "their") owner.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn--outline" href="/profile/edit">Edit profile</a>
+      <a class="btn btn--quiet" href="/profile/password">Change password</a>
+    </div>
+  </div>
+
+  <section class="section section--first">
+    <dl class="facts">
+      <dt>NRP</dt><dd class="num">@u.Nrp</dd>
+      <dt>Email</dt><dd>@u.Email</dd>
+      <dt>Phone</dt><dd class="num">@(string.IsNullOrEmpty(u.Phone) ? "Not added" : u.Phone)</dd>
+      <dt>Role</dt><dd>@(u.IsAdmin ? "SKK desk admin" : "Student")</dd>
+    </dl>
+  </section>
+
+  <section class="section" aria-labelledby="danger-title">
+    <h2 id="danger-title">Delete account</h2>
+    <p class="muted">Removes your account and everything you posted. You will be asked for your password.</p>
+    <p><a class="btn btn--danger" href="/profile/delete">Delete my account</a></p>
+  </section>
+</div>

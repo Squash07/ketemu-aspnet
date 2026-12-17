@@ -1,0 +1,24 @@
+@* Proof and pickup post, shared by the claim form on the item page and the edit page. *@
+@model (ClaimFormViewModel Form, List<Location> Posts)
+@{
+    string? Err(string f) => ViewData.ModelState.TryGetValue(f, out var e) ? e.Errors.FirstOrDefault()?.ErrorMessage : null;
+    var proofErr = Err("Proof");
+    var meetErr = Err("MeetLocationId");
+}
+<div class="field@(proofErr != null ? " field--error" : "")">
+  <label class="field__label" for="f-Proof">Tell the finder something only the owner would know</label>
+  <textarea class="pen" id="f-Proof" name="Proof" rows="3" maxlength="1000" required aria-describedby="@(proofErr != null ? "f-Proof-err" : "f-Proof-hint")" aria-invalid="@(proofErr != null ? "true" : null)">@Model.Form.Proof</textarea>
+  @if (proofErr != null) { <p class="field__error" id="f-Proof-err">@proofErr</p> }
+  else { <p class="field__hint" id="f-Proof-hint">Only the finder sees this. A sticker, a scratch, what is inside.</p> }
+</div>
+<div class="field@(meetErr != null ? " field--error" : "")">
+  <label class="field__label" for="f-meet">Where you&rsquo;d like to pick it up</label>
+  <select class="select" id="f-meet" name="MeetLocationId">
+    <option value="">Decide with the finder later</option>
+    @foreach (var p in Model.Posts)
+    {
+      <option value="@p.Id" selected="@(Model.Form.MeetLocationId == p.Id)">@p.Name</option>
+    }
+  </select>
+  @if (meetErr != null) { <p class="field__error">@meetErr</p> }
+</div>

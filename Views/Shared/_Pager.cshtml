@@ -1,0 +1,24 @@
+@model BoardViewModel
+@{ var p = Model.Paging; }
+@if (p.Pages > 1)
+{
+  <nav class="pager" aria-label="Pages">
+    @if (p.HasPrev)
+    {
+      <a class="btn btn--outline" href="@Model.Link(page: p.Page - 1)" rel="prev">Previous</a>
+    }
+    else
+    {
+      <span class="btn btn--outline is-disabled" aria-hidden="true">Previous</span>
+    }
+    <span class="pager__info">Page @p.Page of @p.Pages</span>
+    @if (p.HasNext)
+    {
+      <a class="btn btn--outline" href="@Model.Link(page: p.Page + 1)" rel="next">Next</a>
+    }
+    else
+    {
+      <span class="btn btn--outline is-disabled" aria-hidden="true">Next</span>
+    }
+  </nav>
+}

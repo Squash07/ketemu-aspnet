@@ -1,0 +1,27 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+    ViewData["Active"] = "register";
+}
+<div class="wrap auth">
+  <div class="auth__text">
+    <h1>Create an account</h1>
+    <p>Your NRP and name are shown to a finder when you claim their item, so they know who is coming to the post. Your email and phone are shared only after a claim is approved.</p>
+    <p>Already registered? <a href="/login">Log in</a>.</p>
+  </div>
+  <form class="panel form auth__form" method="post" action="/register" asp-antiforgery="true" novalidate>
+    <div class="form__row">
+      <pen-field for="Nrp" label="NRP" maxlength="12" autocomplete="username" required />
+      <pen-field for="Phone" label="Phone (optional)" type="tel" maxlength="20" autocomplete="tel" />
+    </div>
+    <pen-field for="FullName" label="Full name" maxlength="100" autocomplete="name" required />
+    <pen-field for="Email" label="Email" type="email" maxlength="120" autocomplete="email" required />
+    <div class="form__row">
+      <pen-field for="Password" label="Password" type="password" hint="At least 8 characters." autocomplete="new-password" required />
+      <pen-field for="Confirm" label="Password again" type="password" autocomplete="new-password" required />
+    </div>
+    <div class="actions">
+      <button class="btn btn--primary" type="submit">Create account</button>
+    </div>
+  </form>
+</div>

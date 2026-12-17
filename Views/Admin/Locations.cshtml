@@ -1,0 +1,54 @@
+@model LocationsViewModel
+@{
+    ViewData["Title"] = "Campus locations";
+    ViewData["Active"] = "admin";
+}
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-head__text">
+      <h1>Campus locations</h1>
+      <p>Places students can pick when they report an item. SKK posts also appear as pickup points for claims.</p>
+    </div>
+  </div>
+  <partial name="_AdminNav" model="@("locations")" />
+  <div class="grid admin">
+    <div class="admin__main">
+      <div class="table-box">
+        <table class="table">
+          <caption class="visually-hidden">Campus locations</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Zone</th><th scope="col">SKK post</th><th scope="col" class="num">Items</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+          <tbody>
+            @foreach (var loc in Model.Locations)
+            {
+              <tr id="loc-@loc.Id">
+                <td><strong>@loc.Name</strong></td>
+                <td>@loc.Zone</td>
+                <td>@(loc.IsSkkPost ? "Yes, pickup point" : "No")</td>
+                <td class="num">@loc.ItemCount</td>
+                <td>
+                  <div class="actions">
+                    <a class="btn btn--link" href="/admin/locations/@loc.Id/edit">Edit</a>
+                    <form method="post" action="/admin/locations/@loc.Id/delete" class="inline" asp-antiforgery="true" data-confirm="Delete @loc.Name?" data-confirm-text="@(loc.ItemCount > 0 ? "Items were reported here, so the desk will refuse until they move." : "No items were reported here, so it can go.")">
+                      <button class="btn btn--danger" type="submit">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (Model.Locations.Count == 0)
+      {
+        <p class="muted admin__empty">No locations yet. Add the SKK posts first, then the buildings students use most.</p>
+      }
+    </div>
+    <form class="panel form admin__side" method="post" action="/admin/locations" asp-antiforgery="true" novalidate>
+      <h2>Add a location</h2>
+      <pen-field for="Form.Name" label="Name" maxlength="80" required />
+      <pen-field for="Form.Zone" label="Zone (optional)" maxlength="40" placeholder="East campus" />
+      <label class="check"><input type="checkbox" name="Form.SkkPost" value="true" checked="@Model.Form.SkkPost"> This is an SKK post</label>
+      <div class="actions"><button class="btn btn--primary" type="submit">Add location</button></div>
+    </form>
+  </div>
+</div>

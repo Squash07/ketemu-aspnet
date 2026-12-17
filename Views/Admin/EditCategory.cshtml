@@ -1,0 +1,22 @@
+@model CategoryFormViewModel
+@{
+    ViewData["Title"] = "Edit category";
+    ViewData["Active"] = "admin";
+    var iconErr = ViewData.ModelState.TryGetValue("Icon", out var ie) ? ie.Errors.FirstOrDefault()?.ErrorMessage : null;
+    var pick = ("Icon", Model.Icon, "icon", iconErr);
+}
+<div class="wrap auth">
+  <div class="auth__text">
+    <p><a href="/admin/categories">Back to categories</a></p>
+    <h1>Edit category</h1>
+    <p>Renaming changes the label on every item in this category straight away.</p>
+  </div>
+  <form class="panel form auth__form" method="post" action="/admin/categories/@Model.Id/edit" asp-antiforgery="true" novalidate>
+    <pen-field for="Name" label="Name" maxlength="40" required />
+    <partial name="_IconPick" model="pick" />
+    <div class="actions">
+      <button class="btn btn--primary" type="submit">Save category</button>
+      <a class="btn btn--quiet" href="/admin/categories">Cancel</a>
+    </div>
+  </form>
+</div>
